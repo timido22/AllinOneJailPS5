@@ -1,0 +1,1 @@
+function e(){if(typeof window>`u`)return!1;let e=window;return!!(e.isTauri||e.__TAURI_INTERNALS__)}function t(e){try{let t=e();t&&typeof t.catch==`function`&&t.catch(()=>{})}catch{}}export{t as n,e as t};

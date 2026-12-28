@@ -1,0 +1,71 @@
+# User-facing one-click stack:
+#   - ps5-elnino: DNS + HTTPS ElNino + external payload watcher (single image);
+#   - ps5upload: game/package management (separate image).
+#
+# Started by the GUI installer:
+#   docker compose -f docker-compose.user.yml up -d --build
+#
+# Required in .env: SERVER_IP and PS5_IP (the installer writes them).
+
+services:
+  ps5-elnino:
+    build:
+      context: .
+      dockerfile: Dockerfile.user
+    image: ps5-jailbreak-elnino:local
+    container_name: ps5-jailbreak-elnino
+    restart: unless-stopped
+    environment:
+      SERVER_IP: ${SERVER_IP:?Set SERVER_IP in .env}
+      UPSTREAM_DNS_1: ${UPSTREAM_DNS_1:-1.1.1.1}
+      UPSTREAM_DNS_2: ${UPSTREAM_DNS_2:-8.8.8.8}
+      DNS_STRICT_OFFLINE: ${DNS_STRICT_OFFLINE:-0}
+      PS5_IP: ${PS5_IP:?Set PS5_IP in .env}
+      PS5UPLOAD_STATUS_URL: http://ps5upload:19113/api/ps5/status
+      WAIT_AFTER_PM_OPEN: ${AUTOLOAD_WAIT_AFTER_PM_OPEN:-5}
+      WAIT_BETWEEN_PAYLOADS: ${AUTOLOAD_WAIT_BETWEEN_PAYLOADS:-4}
+    ports:
+      - "${SERVER_IP}:53:53/udp"
+      - "${SERVER_IP}:53:53/tcp"
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ps5-certs:/etc/nginx/certs
+      - ./web/site:/usr/share/nginx/html:ro
+      - ./web/site/payloads:/app/payloads:ro
+    networks:
+      - ps5net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  ps5upload:
+    image: ghcr.io/phantomptr/ps5upload-engine-webui:${PS5UPLOAD_TAG:-14.0.11}
+    container_name: ps5-jailbreak-upload
+    restart: unless-stopped
+    ports:
+      - "19113:19113"
+    environment:
+      PS5_ADDR: ${PS5_IP:-}
+      PS5UPLOAD_PKG_HOST_IP: ${SERVER_IP:?Set SERVER_IP in .env}
+      PS5UPLOAD_PKG_HOST_PORT: "19113"
+      PS5UPLOAD_ALLOW_IP: ${PS5UPLOAD_ALLOW_IP:-192.168.0.0/16,10.0.0.0/8,172.16.0.0/12}
+      PS5UPLOAD_BROWSE_ROOTS: /pkgs
+    volumes:
+      - ps5upload-data:/data
+      - ./pkgs:/pkgs:ro
+      - ${PS5_DOWNLOADS_DIR:-./downloads}:/downloads:ro
+    extra_hosts:
+      - "${PS5UPLOAD_EXTRA_HOST:-ps5upload.invalid:127.0.0.1}"
+    networks:
+      - ps5net
+
+networks:
+  ps5net:
+
+volumes:
+  ps5-certs:
+  ps5upload-data:

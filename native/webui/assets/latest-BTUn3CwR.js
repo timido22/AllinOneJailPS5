@@ -1,0 +1,1 @@
+function e(){let e=0;return{begin:()=>++e,isCurrent:t=>t===e,invalidate:()=>{e+=1}}}async function t(e,t){let n=e.begin();try{let r=await t();return e.isCurrent(n)?{ok:!0,value:r}:`stale`}catch(t){return e.isCurrent(n)?{ok:!1,error:t}:`stale`}}export{t as n,e as t};

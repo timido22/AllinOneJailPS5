@@ -1,0 +1,1 @@
+function e(e){return String(Math.round(e*10)/10)}function t(t){let n=Number(t);return!Number.isFinite(n)||n<=0?null:n>=1e3?`${e(n/1e3)}G`:`${e(n)}M`}function n(t){let n=Number(t);return!Number.isFinite(n)||n<=0?null:n>=1e3?`${e(n/1e3)} Gbit/s`:`${e(n)} Mbit/s`}export{t as n,n as t};

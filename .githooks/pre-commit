@@ -1,0 +1,20 @@
+#!/bin/sh
+# Keep the macOS bundle intact: the kernel refuses to run an app whose main
+# binary lost its executable bit, and LaunchAgent/engine binaries need it too.
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+bad=""
+for f in $staged; do
+    # skip deletions/mode-only changes: the path must exist in the index
+    entry=$(git ls-files --stage -- "$f" | awk '{print $1}')
+    [ -n "$entry" ] || continue
+    case "$f" in
+        PS5JailbreakSetup.app/Contents/MacOS/*|native/PS5JailbreakServiceMac|native/bin/ps5upload-engine-*|*.sh|*.githooks/*)
+            [ "$entry" = "100755" ] || bad="$bad $f"
+            ;;
+    esac
+done
+if [ -n "$bad" ]; then
+    echo "pre-commit: executable bit lost for:$bad" >&2
+    echo "  fix: chmod +x <file> && git add <file>" >&2
+    exit 1
+fi

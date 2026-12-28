@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{fa as t}from"./vendor-Dqotx7gB.js";import{Pc as n}from"./roster-KcetWGvx.js";var r=e(t(),1);function i(){let e=r.useCallback(()=>a(),[]);return r.useMemo(()=>({capture:e}),[e])}function a(){let e=n.getState().host;return{host:e,isStale:()=>n.getState().host!==e}}export{i as n,a as t};

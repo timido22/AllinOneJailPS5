@@ -1,0 +1,1 @@
+function e(e,t){let n=new Map;for(let r of e){let e=r.username.trim(),i=e?t.find(t=>t.name.trim()===e):void 0;i&&n.set(r.uid,i)}let r=t.filter(e=>e.name.trim());return e.length===1&&n.size===0&&r.length===1&&n.set(e[0].uid,r[0]),n}export{e as t};

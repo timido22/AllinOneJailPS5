@@ -1,0 +1,17 @@
+.git
+.env
+downloads
+pkgs
+backups
+pkg-installer-state
+docs
+ps5-guide
+installer
+_installer-downloads
+patches
+local_patches.json
+instances.json
+remote.json
+PS5JailbreakSetup.exe
+PS5JailbreakSetup.cmd
+PS5JailbreakSetup.sh

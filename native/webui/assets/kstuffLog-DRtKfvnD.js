@@ -1,0 +1,2 @@
+import{t as e}from"./invokeLogged-2dIZbl5z.js";function t(e){let t=null;for(let n of(e==null?``:e).split(`
+`)){let e=n.toLowerCase();if(e.includes(`kstuff`)){if(e.includes(`fpkg patch installed successfully`))return`patched`;e.includes(`already resident`)&&(t=`resident`)}}return t}async function n(n){try{let r=await e(`ps5_syslog_tail`,{addr:n});return t(r==null?void 0:r.text)}catch{return null}}export{n as t};

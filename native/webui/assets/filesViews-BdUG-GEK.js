@@ -1,0 +1,1 @@
+var e=[`search`,`space`,`snapshots`];function t(t){return e.includes(t)?t:null}function n(e,t={}){let n=new URLSearchParams({view:e});return t.q&&n.set(`q`,t.q),t.title&&n.set(`title`,t.title),t.path&&n.set(`path`,t.path),`/files?${n.toString()}`}export{t as n,n as t};

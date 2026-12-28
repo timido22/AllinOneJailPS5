@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{fa as t}from"./vendor-Dqotx7gB.js";import{t as n}from"./titleDetails-BvFI_3yR.js";var r=e(t(),1);function i(e){let[t,i]=r.useState(null);return r.useEffect(()=>{if(i(null),!e)return;let t=new AbortController;return n(e,t.signal).then(e=>{t.signal.aborted||i(e)}).catch(()=>{}),()=>t.abort()},[e]),t}export{i as t};

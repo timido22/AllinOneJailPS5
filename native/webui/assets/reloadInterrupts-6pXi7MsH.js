@@ -1,0 +1,1 @@
+import{c as e}from"./remotePlay-BZjDrwZS.js";import{o as t}from"./tasks-Cl6jZ8j7.js";function n(){return t.getState().tasks.some(e=>e.status===`running`)||e.getState().stream!=null}export{n as t};

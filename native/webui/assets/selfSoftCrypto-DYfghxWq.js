@@ -1,0 +1,1 @@
+import{a as e,i as t,n,r}from"./vendor-Dqotx7gB.js";var i=e=>new Uint8Array(e),a={sha256:async e=>i(n(e)),hmac:async(e,r)=>i(t(n,e,r)),pbkdf2:async(e,t,a)=>i(await r(n,e,t,{c:a,dkLen:32,asyncTick:16})),open:async(t,n,r,a)=>i(e(t,n,r).decrypt(a))};export{a as softCrypto};

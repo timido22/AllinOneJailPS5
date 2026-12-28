@@ -1,0 +1,31 @@
+# All-in-one offline ElNino host for end users:
+# DNS + HTTPS (ElNino page) + payload watcher in one image.
+# PS5Upload is a separate service in docker-compose.user.yml.
+FROM nginx:alpine
+
+RUN apk add --no-cache \
+    dnsmasq \
+    python3 \
+    supervisor \
+    openssl
+
+# ElNino site and payloads served by nginx / sent to PS5
+COPY web/site /usr/share/nginx/html
+COPY web/site/payloads /app/payloads
+COPY web/nginx/default.conf.template /etc/nginx/conf.d/default.conf
+COPY web/nginx/ps5-elnino-locations.conf /etc/nginx/ps5-elnino-locations.conf
+COPY web/40-generate-cert.sh /usr/local/bin/40-generate-cert
+
+# DNS config template and watcher
+COPY dns/dnsmasq.conf.template /app/dnsmasq.conf.template
+COPY scripts/ps5-autoload-watcher.py /app/watcher.py
+
+# Entrypoint / process supervision
+COPY docker/user/entrypoint.sh /usr/local/bin/user-entrypoint
+COPY docker/user/supervisord.conf /etc/supervisord.conf
+
+RUN chmod +x /usr/local/bin/user-entrypoint /usr/local/bin/40-generate-cert
+
+WORKDIR /app
+EXPOSE 53/udp 53/tcp 80 443
+ENTRYPOINT ["/usr/local/bin/user-entrypoint"]

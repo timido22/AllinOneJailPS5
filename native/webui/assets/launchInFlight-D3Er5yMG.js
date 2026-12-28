@@ -1,0 +1,1 @@
+import{C as e}from"./invokeLogged-2dIZbl5z.js";var t=new Map,n=t=>e(t.trim()).toLowerCase();function r(e){var r;let i=n(e);if(!i)return()=>{};t.set(i,((r=t.get(i))==null?0:r)+1);let a=!1;return()=>{var e;if(a)return;a=!0;let n=((e=t.get(i))==null?1:e)-1;n<=0?t.delete(i):t.set(i,n)}}function i(e){return t.has(n(e))}export{i as n,r as t};

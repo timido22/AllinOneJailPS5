@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{fa as t}from"./vendor-Dqotx7gB.js";var n=e(t(),1);function r(e,t=500){let[r,i]=n.useState(0);return n.useEffect(()=>{if(!e){i(0);return}let n=Date.now();i(0);let r=setInterval(()=>{i(Date.now()-n)},t);return()=>clearInterval(r)},[e,t]),r}export{r as t};

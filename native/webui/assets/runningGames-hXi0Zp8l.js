@@ -1,0 +1,1 @@
+import{qn as e}from"./ps5-DEoupFzT.js";async function t(t){let n=await e(t),r=new Map;for(let e of n.processes){if(e.kind!==`app`||!e.title_id||e.is_self)continue;let t=r.get(e.title_id);t?!t.appId&&e.app_id&&(t.appId=e.app_id,t.pid=e.pid):r.set(e.title_id,{titleId:e.title_id,appId:e.app_id||0,pid:e.pid})}return r}export{t};

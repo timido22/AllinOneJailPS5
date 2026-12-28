@@ -1,0 +1,1 @@
+function e(e){let t=new Set;for(let r of e){var n;let e=`${r.name} ${(n=r.comm)==null?``:n}`.toLowerCase();(e.includes(`kstuff`)||e.includes(`nexhen daemon`))&&t.add(`kstuff`),(e.includes(`shadowmount`)||e.includes(`hyperhen_mount`)||e.includes(`hyperhen_automount`))&&t.add(`shadowmount`)}return t}export{e as t};

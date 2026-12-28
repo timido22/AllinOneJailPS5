@@ -1,0 +1,2 @@
+function e(e){let t=new Map;for(let n of e){if(!n.version_locked)continue;let e=n.made_for||`?`,r=n.game_version||`?`;t.set(`${e}
+${r}`,{made:e,have:r})}return[...t.values()]}function t(e){return!!e.version_locked&&!e.on}export{e as n,t};

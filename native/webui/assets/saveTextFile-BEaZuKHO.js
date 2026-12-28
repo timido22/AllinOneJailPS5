@@ -1,0 +1,1 @@
+import{la as e}from"./vendor-Dqotx7gB.js";async function t(t,n,r){await e(`save_text_file`,{path:t,contents:n,destFilename:r})}async function n(t){return e(`read_text_file`,{path:t})}export{n as readTextFileFromPath,t as writeTextFileToPath};

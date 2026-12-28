@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+body { font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; margin: 18px 24px; line-height: 1.45; max-width: 980px; }
+h1 { font-size: 24px; margin: 0 0 6px; }
+h2 { font-size: 18px; margin: 20px 0 8px; color: #1d4ed8; }
+p, li { font-size: 14px; }
+code, pre { background: #eef2ff; color: #1e3a8a; padding: 2px 5px; border-radius: 4px; }
+pre { padding: 10px; white-space: pre-wrap; }
+img { display: block; width: 560px; max-width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; margin: 8px auto 16px auto; }
+.note { background: #fff7ed; border-left: 4px solid #f59e0b; padding: 8px 12px; margin: 10px 0; }
+.section { border-top: 1px solid #e2e8f0; padding-top: 12px; margin-top: 18px; }
+a { color: #1d4ed8; }
+</style>
+</head>
+<body>
+<h1 id="quickstart">PS5 Jailbreak — справка</h1>
+<p>Встроенная справка для PS5 14.40/14.42 с разделами слева.</p>
+
+<h2>Быстрый старт</h2>
+<ol>
+<li>На PS5: <b>Настройки → Сеть → DNS вручную</b> = IP компьютера/сервера.</li>
+<li>На PS5: <b>Настройки → Руководство пользователя</b>.</li>
+<li>Дождитесь завершения цепочки ElNino. Белый экран после цепочки — нормальный финальный переход.</li>
+<li>Откройте <code>http://IP_PS5:8084</code> — Payload Manager NG.</li>
+<li>Для повседневного запуска после установки используйте иконку <b>ElNino eymenhuda's Fork</b> на главном экране.</li>
+</ol>
+<div class="note">Прошивку PS5 не обновлять. В PSN не выходить.</div>
+
+<div class="section"><h2 id="modes">Режимы: Docker и Служба</h2>
+<p>При первом запуске выбирается режим, позже его можно сменить в левом меню.</p>
+<ul>
+<li><b>Docker</b> — локальный Docker или удалённый сервер по SSH. Полный набор функций: установки, удалённые цели, обновления сервиса.</li>
+<li><b>Служба</b> — локальная служба Windows (NSSM) или Linux (systemd), без Docker. Интерфейс Windows и Linux определяется автоматически.</li>
+</ul>
+<p><img src="images/help-mode-small.png" width="560" alt="Выбор режима Docker или Служба"></p>
+<p><img src="images/help-home-small.png" width="560" alt="Главная страница установщика"></p>
+<p><img src="images/help-current-small.png" width="560" alt="Встроенная справка с разделами"></p>
+</div>
+
+<div class="section"><h2 id="docker">Docker-режим</h2>
+<ul>
+<li>Цель выбирается в верхней части окна или в разделе установок.</li>
+<li>Кнопка <b>«Установить Docker»</b> на Linux ставит Docker Engine и Compose через пакетный менеджер и сама перезапускает установщик с группой <code>docker</code> — перезагрузка Mint не нужна.</li>
+<li><b>Установить / запустить</b> создаёт <code>.env</code>, собирает образ и запускает контейнеры. IP компьютера подставляется автоматически.</li>
+<li>DNS-порт 53 контейнера привязан к LAN-IP сервера, поэтому не конфликтует с <code>systemd-resolved</code> на loopback.</li>
+<li>Для виртуальной машины нужен режим сети <b>Bridged</b> (или проброс портов), иначе PS5 не увидит сервер из NAT.</li>
+<li><b>Остановить</b> останавливает контейнеры, данные сохраняются.</li>
+<li><b>Обновить сервис</b> пересобирает образ и перезапускает стек.</li>
+<li>Удалённый сервер требует SSH-пароль или ключ.</li>
+</ul>
+</div>
+
+<div class="section"><h2 id="native">Служба без Docker</h2>
+<ul>
+<li>Windows: NSSM, локальный DNS, HTTP/HTTPS, watcher, PS5Upload engine. Linux: systemd-unit <code>ps5jailbreak.service</code>, те же компоненты.</li>
+<li>PS5 IP берётся из настроек установщика и автоматически синхронизируется с профилем PS5Upload при переустановке/перезапуске службы.</li>
+<li>Для установки нужны права администратора/root; порты 53, 80, 443, 19113 должны быть свободны.</li>
+<li>Если на Windows порт 53 занят ICS, установщик показывает владельца и спрашивает разрешение на остановку; без согласия ничего не меняется.</li>
+<li>PS5 DNS указывается на LAN-IP этого ПК.</li>
+</ul>
+</div>
+
+<div class="section"><h2 id="ps5">PS5: первый запуск и иконка</h2>
+<p>Проще всего один раз установить приложение-иконку, а потом запускать ElNino с главного экрана PS5.</p>
+<h3>Первый запуск</h3>
+<ol>
+<li>На компьютере открой установщик и установи сервер (Docker или «Служба»). Запомни IP компьютера/сервера, который показан в установщике.</li>
+<li>На PS5: <b>Настройки → Сеть → DNS вручную</b> = этот IP.</li>
+<li>На PS5: <b>Настройки → Руководство пользователя</b>. Начнётся цепочка ElNino. Дождись конца — белый экран после неё нормален.</li>
+<li>На компьютере в установщике открой <b>Главная → «Установить ElNino на PS5»</b>. На PS5 откроется браузер; дождись окончания установки/кэширования.</li>
+<li>Перезагрузи PS5. На главном экране появится иконка <b>ElNino eymenhuda's Fork</b> — это и есть приложение ElNino.</li>
+</ol>
+<h3>Каждый день</h3>
+<ol>
+<li>Нажми иконку <b>ElNino eymenhuda's Fork</b> на главном экране.</li>
+<li>Подожди 10–20 секунд: запустится PM NG, затем payload'ы kstuff → ShadowMountPlus → PS5Upload.</li>
+<li>PM NG доступен по адресу <code>http://IP_PS5:8084</code>.</li>
+</ol>
+<p><b>Если иконки нет или она не запускается:</b> запусти вручную через <b>Настройки → Руководство пользователя</b> и при необходимости снова нажми «Установить ElNino на PS5» на компьютере.</p>
+</div>
+
+<div class="section"><h2 id="ps5upload">PS5Upload</h2>
+<ul>
+<li>Веб-интерфейс: <code>http://IP_СЕРВЕРА:19113</code>. В Docker и в native-службе используется один и тот же интерфейс PS5Upload.</li>
+<li>Адрес PS5 и сервер берутся из настроек установщика; вручную вводить их в форме Quick Transfer не нужно. Для обычной передачи просто оставь поле PS5 address пустым.</li>
+<li><b>PS5 online</b> означает, что движок видит консоль. Если написано «Не отвечает» — проверь IP PS5 и то, что консоль включена и доступна по сети.</li>
+<li>Quick Transfer: путь назначения — на PS5, локальные пути файлов — на компьютере/сервере, где запущен движок.</li>
+<li>Если IP PS5 изменился, укажи новый в установщике и нажми «Переустановить» (для native) или обнови сервис (для Docker).</li>
+</ul>
+</div>
+
+<div class="section"><h2 id="pm">Payload Manager NG</h2>
+<ul>
+<li>Адрес: <code>http://IP_PS5:8084</code>.</li>
+<li>PM NG 0.7.8.</li>
+<li><b>Полезная нагрузка</b> — установленные ELF/BIN. <b>Автозапуск</b> — последовательность запуска.</li>
+<li>Штатные payload'ы: kstuff → ShadowMountPlus → PS5Upload helper.</li>
+<li>Дополнительные payload'ы добавляйте через PM NG только если они совместимы с 14.40/14.42.</li>
+<li>Не добавляйте второй kstuff/ShadowMountPlus/PS5Upload и не пишите файлы в <code>/data/pldmgr</code> напрямую.</li>
+</ul>
+<div class="note">Если консоль выключилась при загрузке kstuff через PM autoload — отключите AUTOLOAD_ENABLED в PM, payload'ы снова начнёт отправлять watcher.</div>
+</div>
+
+<div class="section"><h2 id="updates">Обновления компонентов</h2>
+<ul>
+<li>«Обновления» показывают установленные и последние версии с GitHub.</li>
+<li>Выберите версию и нажмите «Установить».</li>
+<li>ElNino Autoloader и Payload Manager NG обновляются вместе с бандлом.</li>
+<li>После обновления kstuff/ShadowMountPlus/PS5Upload обновите локальную копию в PM, если включён PM autoload.</li>
+</ul>
+</div>
+
+<div class="section"><h2 id="problems">Частые проблемы</h2>
+<ul>
+<li><b>P12FD_ENTRY_MISS</b> — перезагрузите PS5, очистите кэш браузера и повторите цепочку.</li>
+<li><b>Белый экран после цепочки</b> — откройте <code>http://IP_PS5:8084</code>.</li>
+<li><b>PM не открывается</b> — проверьте, что цепочка завершена, порт 8084 слушается, а версия PM — 0.7.8.</li>
+
+<li><b>Порт 53 занят</b> — на Linux Docker теперь слушает только LAN-IP и не конфликтует с systemd-resolved; на Windows проверь ICS/Hyper-V/WSL. Native-службе нужен свободный порт 53 на LAN-IP.</li>
+<li><b>PS5Upload показывает старый IP</b> — переустанови native-службу (профиль PS5Upload синхронизируется автоматически) или обнови Docker-сервис; после смены IP обнови страницу.</li>
+</ul>
+</div>
+
+<p style="margin-top:24px;color:#64748b;font-size:12px">PS5 Jailbreak Installer. Встроенная HTML-справка.</p>
+</body>
+</html>

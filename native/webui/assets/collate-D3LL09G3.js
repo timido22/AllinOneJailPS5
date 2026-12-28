@@ -1,0 +1,1 @@
+var e=new Intl.Collator(void 0,{numeric:!0,sensitivity:`base`}).compare,t=new Intl.Collator(void 0,{sensitivity:`base`}).compare;export{t as n,e as t};

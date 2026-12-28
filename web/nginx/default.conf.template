@@ -1,0 +1,22 @@
+# Rendered into /etc/nginx/conf.d/default.conf by the nginx image entrypoint.
+# The shared locations live in ps5-elnino-locations.conf.
+
+server {
+    listen 80 default_server;
+    server_name _;
+
+    include /etc/nginx/ps5-elnino-locations.conf;
+}
+
+server {
+    listen 443 ssl default_server;
+    server_name _;
+
+    ssl_certificate     /etc/nginx/certs/manuals.crt;
+    ssl_certificate_key /etc/nginx/certs/manuals.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:PS5TLS:1m;
+    ssl_session_timeout 10m;
+
+    include /etc/nginx/ps5-elnino-locations.conf;
+}

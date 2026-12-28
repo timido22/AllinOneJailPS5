@@ -1,0 +1,1 @@
+var e=`https://github.com/drakmor/ppr-patch`;export{e as t};

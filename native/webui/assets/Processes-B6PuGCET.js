@@ -1,0 +1,1 @@
+import{o as e,t}from"./vendor-react-DWw25Ur-.js";import{Aa as n}from"./appMain-i6odm72Q.js";var r=t();function i(){return r.jsx(e,{to:n,replace:!0})}export{i as default};

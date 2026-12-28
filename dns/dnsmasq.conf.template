@@ -1,0 +1,30 @@
+# dnsmasq config rendered by dns/entrypoint.sh. Do not edit /etc/dnsmasq.conf
+# inside the container; edit this template and rebuild/restart the dns service.
+
+port=53
+bind-interfaces
+no-resolv
+no-hosts
+log-queries
+log-facility=-
+cache-size=1000
+
+# Everything not overridden below is resolved normally when an upstream is
+# reachable. On an air-gapped LAN these queries simply time out.
+server=@@UPSTREAM_DNS_1@@
+server=@@UPSTREAM_DNS_2@@
+
+# PS5 User's Guide -> this host. The guide loads
+# https://manuals.playstation.net/document/<language>/ps5/
+address=/manuals.playstation.net/@@SERVER_IP@@
+address=/manuals.playstation.com/@@SERVER_IP@@
+address=/manual.playstation.net/@@SERVER_IP@@
+address=/doc.dl.playstation.net/@@SERVER_IP@@
+
+# Keep the console away from firmware updates, PSN and telemetry. NXDOMAIN for
+# all of these; the more specific address= entries above still win.
+local=/playstation.net/
+local=/playstation.com/
+local=/playstationnetwork.com/
+local=/sonyentertainmentnetwork.com/
+local=/scea.com/

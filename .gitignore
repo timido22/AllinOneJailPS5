@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LS_Override
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.log
+
+# Build artefacts
+build/
+dist/
+*.spec
+
+# Runtime state of the installer (not part of the distribution)
+native/logs/
+native/certs/
+native/native-config.json
+native-data/
+downloads/*
+!downloads/.gitkeep
+pkgs/*
+!pkgs/.gitkeep
+.env
+
+# Prebuilt binaries that exceed GitHub's 100 MB limit live in Releases, not in git.
+# Keep only the small macOS wrappers/scripts in the repository.
+native/bin/*
+!native/bin/.gitkeep
+native/PS5JailbreakServiceMac
+PS5JailbreakSetup.app/

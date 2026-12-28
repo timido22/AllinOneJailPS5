@@ -1,0 +1,1 @@
+function e(e,t,n,r,i=20){if(r<=0||n<=0)return{start:0,end:0};let a=t>0?t:n*50,o=Math.floor(Math.max(0,e)/n),s=Math.ceil(a/n),c=Math.max(0,Math.min(r-1,o)-i),l=Math.min(r,o+s+i);return{start:c,end:Math.max(l,c)}}export{e as t};

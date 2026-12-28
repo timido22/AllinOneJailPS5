@@ -1,0 +1,1 @@
+async function e(e){let t=e==null?void 0:e.body;!t||e.bodyUsed||t.locked||await t.cancel().catch(()=>{})}export{e as t};
