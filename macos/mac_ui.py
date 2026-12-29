@@ -446,13 +446,16 @@ def _show_help_section(self, key):
 # --------------------------------------------------------------------------- #
 
 def _tweak_dialog(tk, dialog):
-    """macOS native mode needs no administrator rights; and ModeDialog had no ttk theme."""
+    """Match the mode dialog to Aqua and correct the administrator rights hint."""
+    dialog.configure(bg=PAGE_BG)
     stack = [dialog]
     while stack:
         widget = stack.pop()
         stack.extend(widget.winfo_children())
         cls = widget.winfo_class()
         if cls in ("Label", "TLabel"):
+            if widget.master is dialog:
+                widget.configure(wraplength=dialog.winfo_width() - 2 * widget.winfo_x())
             try:
                 text = str(widget.cget("text"))
             except Exception:  # noqa: BLE001
@@ -628,6 +631,21 @@ def _self_test() -> int:
     assert first.cget("bg") == SIDEBAR_ACTIVE
     first._invoke()
     assert calls == ["Главная"], calls
+
+    # 3) ModeDialog uses the Aqua background and wraps long captions between its margins.
+    if sys.platform == "darwin":
+        from tkinter import ttk
+
+        dialog = tk.Toplevel(r, bg="#f4f6fb")
+        dialog.geometry("300x150")
+        caption = ttk.Label(dialog, text="Режим выберете при следующем запуске. " * 2)
+        caption.pack(anchor="w", padx=24)
+        dialog.update_idletasks()
+        _tweak_dialog(tk, dialog)
+        dialog.update_idletasks()
+        assert str(dialog.cget("bg")) == PAGE_BG
+        assert caption.winfo_reqwidth() <= caption.winfo_width()
+        dialog.destroy()
     r.update()
     r.destroy()
     print("self-test OK")
