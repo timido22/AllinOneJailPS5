@@ -8,10 +8,13 @@ This wrapper adapts it to macOS:
   * native mode ("Служба") runs through a per-user LaunchAgent: macOS allows a normal
     user to bind low ports only on the wildcard address, so the helper listens on
     0.0.0.0 and no administrator rights are needed;
+  * CA bundle for HTTPS: a python.org Python relocated outside /Library/Frameworks
+    has no openssl cert.pem, so GitHub calls fail with CERTIFICATE_VERIFY_FAILED;
   * a few Mac-only UI tweaks (13" screen height, Docker hint, native log viewer).
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -257,6 +260,83 @@ def fit_window_to_screen(app, window) -> None:
 
 
 # --------------------------------------------------------------------------- #
+# HTTPS trust store
+# --------------------------------------------------------------------------- #
+
+CA_BUNDLES = (
+    "/etc/ssl/cert.pem",                      # macOS system bundle (LibreSSL/OpenSSL)
+    "/opt/homebrew/etc/openssl@3/cert.pem",   # Homebrew OpenSSL
+    "/usr/local/etc/openssl@3/cert.pem",
+)
+
+
+def _has_ca_certs(ctx) -> bool:
+    try:
+        return bool(ctx.cert_store_stats().get("x509_ca"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _ca_bundle_candidates() -> list[Path]:
+    out = [Path(p) for p in CA_BUNDLES]
+    # a relocated python.org install keeps its own bundle in <prefix>/etc/openssl
+    out += [Path(sys.base_prefix) / "etc" / "openssl" / "cert.pem", Path(sys.prefix) / "etc" / "openssl" / "cert.pem"]
+    return out
+
+
+def ensure_ca_bundle() -> Path | None:
+    """Point OpenSSL at a real CA bundle when this Python's default trust store is empty.
+
+    Does nothing when the default context already has CAs (Homebrew, system Python, a normal
+    python.org install) or when the user has set SSL_CERT_FILE themselves.
+    Returns the bundle path that was applied, or None.
+    """
+    import ssl
+
+    if os.environ.get("SSL_CERT_FILE"):
+        return None
+    try:
+        if _has_ca_certs(ssl.create_default_context()):
+            return None
+    except Exception:  # noqa: BLE001
+        pass
+    for candidate in _ca_bundle_candidates():
+        try:
+            if not candidate.is_file() or candidate.stat().st_size == 0:
+                continue
+            ssl.create_default_context(cafile=str(candidate))
+        except Exception:  # noqa: BLE001 - unreadable/invalid bundle, try the next one
+            continue
+        os.environ["SSL_CERT_FILE"] = str(candidate)
+        # urllib caches its global opener together with the SSL context on first use
+        import urllib.request
+
+        urllib.request.install_opener(urllib.request.build_opener())
+        return candidate
+    return None
+
+
+def patch_native_ca_bundle(app) -> None:
+    """The frozen service is started by launchd without our environment; pass the bundle via config."""
+    bundle = os.environ.get("SSL_CERT_FILE")
+    if not bundle:
+        return
+    original = app.InstallerApp._write_native_config
+
+    def _write_native_config(self, server: str, ps5: str) -> None:
+        original(self, server, ps5)
+        path = self.project / "native" / "native-config.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            return
+        data["ssl_cert_file"] = bundle
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    app.InstallerApp._write_native_config = _write_native_config
+
+
+# --------------------------------------------------------------------------- #
 
 def run_gui(app) -> int:
     try:
@@ -295,6 +375,7 @@ def main() -> int:
 
     app.project_root = project_root
     app.docker_exe = find_docker
+    ensure_ca_bundle()
     for extra in ("/usr/local/bin", "/opt/homebrew/bin", "/Applications/Docker.app/Contents/Resources/bin"):
         if os.path.isdir(extra) and extra not in os.environ.get("PATH", "").split(os.pathsep):
             os.environ["PATH"] = os.environ.get("PATH", "") + os.pathsep + extra
@@ -302,8 +383,40 @@ def main() -> int:
     _original_show_logs = app.InstallerApp._show_logs
     if "--check" in sys.argv:
         return app.main()
+    patch_native_ca_bundle(app)
     return run_gui(app)
 
 
+def _self_test() -> int:
+    """--self-test: trust store is repaired, real GitHub calls work, other Pythons are untouched."""
+    import ssl
+    import urllib.request
+
+    saved = os.environ.pop("SSL_CERT_FILE", None)
+    try:
+        if _has_ca_certs(ssl.create_default_context()):
+            assert ensure_ca_bundle() is None, "a Python with CAs must not be changed"
+        else:
+            bundle = ensure_ca_bundle()
+            assert bundle is not None and Path(bundle).is_file(), "no CA bundle found"
+            assert os.environ["SSL_CERT_FILE"] == str(bundle)
+            with urllib.request.urlopen("https://api.github.com/rate_limit", timeout=20) as resp:
+                assert resp.status == 200
+            # a caller's own SSL_CERT_FILE is never overridden
+            os.environ["SSL_CERT_FILE"] = "/nonexistent/custom.pem"
+            assert ensure_ca_bundle() is None
+            assert os.environ["SSL_CERT_FILE"] == "/nonexistent/custom.pem"
+            os.environ.pop("SSL_CERT_FILE", None)
+    finally:
+        if saved is None:
+            os.environ.pop("SSL_CERT_FILE", None)
+        else:
+            os.environ["SSL_CERT_FILE"] = saved
+    print("self-test OK")
+    return 0
+
+
 if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        raise SystemExit(_self_test())
     raise SystemExit(main())
