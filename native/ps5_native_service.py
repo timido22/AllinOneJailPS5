@@ -84,6 +84,13 @@ def load_config() -> dict:
     return cfg
 
 
+def _apply_ca_bundle(cfg: dict) -> None:
+    """LaunchAgent starts us without the installer's environment: use the bundle it recorded."""
+    bundle = str(cfg.get("ssl_cert_file") or "").strip()
+    if bundle and not os.environ.get("SSL_CERT_FILE") and Path(bundle).is_file():
+        os.environ["SSL_CERT_FILE"] = bundle
+
+
 def ensure_cert(server_ip: str) -> tuple[str, str]:
     CERT_DIR.mkdir(parents=True, exist_ok=True)
     cert = CERT_DIR / "manuals.crt"
@@ -533,6 +540,7 @@ def main() -> int:
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     LOG.info("starting native service root=%s", ROOT)
     cfg = load_config()
+    _apply_ca_bundle(cfg)
     server_ip = str(cfg["server_ip"])
     try:
         ipaddress.ip_address(server_ip)
