@@ -2,13 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>PS5 Setup Preview</string>
+    <key>CFBundleName</key><string>PS5 Setup</string>
     <key>CFBundleExecutable</key><string>PS5Panel</string>
     <key>CFBundleIdentifier</key><string>local.ps5setup.preview</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleIconFile</key><string>Panel.icns</string>
-    <key>CFBundleVersion</key><string>1</string>
-    <key>CFBundleShortVersionString</key><string>0.1</string>
+    <key>CFBundleVersion</key><string>2</string>
+    <key>CFBundleShortVersionString</key><string>1.1</string>
     <key>CFBundleDevelopmentRegion</key><string>ru</string>
     <key>CFBundleLocalizations</key><array><string>ru</string></array>
     <key>LSMinimumSystemVersion</key><string>11.0</string>

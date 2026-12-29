@@ -3,22 +3,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
-<title>PS5 Setup Preview</title>
+<title>PS5 Setup</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#171e2c}
 main{display:grid;grid-template-columns:210px 1fr;min-height:100vh;background:white}
-nav{display:flex;flex-direction:column;padding:53px 14px 25px;background:#f3f5f9;border-right:1px solid #e2e6ed;gap:5px}
+nav{display:flex;flex-direction:column;padding:53px 14px 25px;background:#f3f5f9;border-right:1px solid #e2e6ed;gap:5px;position:sticky;top:0;height:100vh}
 b,button,header,summary,.row,label,footer,.hero{display:flex;align-items:center;gap:12px}
 b{font-size:19px;letter-spacing:-.5px;margin:0 7px 33px}
 svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
 b svg{width:38px;height:38px;background:linear-gradient(#428dff,#075de4);border-radius:11px;padding:5px;box-shadow:0 2px 6px #1384eb30}
 button,summary,label{cursor:pointer}
 button{border:0;background:none;color:inherit;font:inherit;padding:10px 14px;border-radius:11px;font-weight:500}
-button:hover,summary:hover,label:hover{background:#758aa81a}
+button:hover:not(:disabled),summary:hover,label:hover{background:#758aa81a}
+button:disabled{opacity:.45;cursor:default}
 button[aria-current]{color:#075cc9;background:#dceaff;font-weight:600}
 nav button:last-child{margin-top:auto}
-article{min-width:0;padding:48px 36px 24px}
+article{min-width:0;padding:48px 36px 24px;display:flex;flex-direction:column}
 h1,h2,h3,p{margin:0}
 h1{font-size:29px;letter-spacing:-.8px}
 h2{font-size:23px;letter-spacing:-.45px;line-height:1.25}
@@ -26,13 +27,18 @@ h3{font-size:17px;margin:26px 0 12px}
 header{justify-content:space-between;margin-bottom:20px}
 small,p,span,.row svg,summary svg{color:#596578}
 small{font-size:13px;display:flex;align-items:center;gap:7px}
-small:before{content:"";width:7px;height:7px;background:#778599;border-radius:50%}
+.dot{width:7px;height:7px;background:#778599;border-radius:50%;flex:none}
+.dot.ok{background:#1c9c5c}.dot.warn{background:#d38b1f}.dot.err{background:#d14b3e}.dot.run{background:#2f7bf6}
 .hero{padding:26px;min-height:184px;background:linear-gradient(110deg,#eff6ff,#e0edff);border-radius:19px;justify-content:space-between}
 .hero svg{height:auto;width:32%;max-width:185px;stroke:none}
+.hero .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 p{margin-top:8px}
 .primary{background:#0967df;color:white;padding:9px 20px;border-radius:24px;font-weight:600;box-shadow:0 2px 5px #0054bb1c}
-.hero button{margin-top:22px}
-.primary:hover{background:#0553bd}
+.primary:hover:not(:disabled){background:#0553bd}
+.btn{border:1px solid #d5dbe5;border-radius:22px;padding:8px 16px;font-weight:500;background:#fff}
+.btn:hover:not(:disabled){background:#f2f6fc}
+.btn.danger{color:#b53326;border-color:#efc7c1}
+.btn[aria-current]{color:#075cc9;background:#dceaff;border-color:#b9d6ff;font-weight:600}
 .box,fieldset{border:1px solid #dce1e9;border-radius:15px;padding:0 18px;margin:0;min-width:0}
 .row,summary,label{padding:16px 0}
 .row+.row,label+label{border-top:1px solid #e6eaf0}
@@ -40,14 +46,54 @@ span{margin-left:auto;text-align:right;font-weight:400}
 details{margin-top:18px}
 summary{font-weight:600;border-radius:11px;padding:13px 14px;list-style:none}
 summary::-webkit-details-marker{display:none}
-details[open] svg{transform:rotate(90deg)}
+details[open]>summary svg.ch{transform:rotate(90deg)}
 details p{padding:0 18px}
 fieldset{margin:24px 0}
-input{accent-color:#0967df;width:17px;height:17px}
-footer{justify-content:flex-end}
+input,select{font:inherit;color:inherit}
+input[type=radio],input[type=checkbox]{accent-color:#0967df;width:17px;height:17px}
+input[type=text],input[type=password],select{background:#fff;border:1px solid #d5dbe5;border-radius:10px;padding:8px 12px;min-width:0;width:100%}
+input[type=text]:focus,input[type=password]:focus,select:focus{outline:3px solid #8fbcff;outline-offset:1px;border-color:#448bf6}
+input[readonly]{background:#f3f5f9;color:#596578}
+label.opt{justify-content:flex-start;gap:10px;border:0;padding:10px 0}
+footer{justify-content:flex-end;gap:8px;margin-top:14px}
 [role=alert]{color:#b53326}
 :focus-visible{outline:3px solid #448bf6;outline-offset:3px}
-@media(max-width:820px){
+.logbox{margin-top:26px;border-top:1px solid #e6eaf0;padding-top:8px}
+.logbox summary{display:flex;gap:10px}
+.logbox summary #logLast{margin-left:auto;font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.logbox pre{margin:8px 0 0;padding:12px 14px;background:#0f172a;color:#e2e8f0;border-radius:12px;font:12px/1.45 ui-monospace,Menlo,Monaco,monospace;max-height:230px;overflow:auto;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.logbox .logtools{display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center}
+.muted{color:#778599;font-size:13px}
+.upd{display:grid;grid-template-columns:1.25fr 1fr 1fr auto;gap:8px 12px;align-items:center;padding:12px 0}
+.upd+.upd{border-top:1px solid #e6eaf0}
+.upd .name{font-weight:600}
+.upd .cur{color:#596578;font-size:13px}
+.upd select{min-width:150px}
+.upd .btns{display:flex;gap:8px;justify-content:flex-end}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:16px}
+.modal{position:fixed;inset:0;background:#0a1020a6;display:flex;align-items:center;justify-content:center;padding:30px;z-index:10}
+.modal>div{background:white;border-radius:18px;padding:24px;max-width:680px;width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #0006}
+.modal pre{margin:12px 0;overflow:auto;white-space:pre-wrap;word-break:break-word;font:13px/1.5 -apple-system,system-ui,sans-serif;flex:1}
+.modal footer{margin-top:8px}
+.helpwrap{display:grid;grid-template-columns:190px 1fr;gap:20px;min-height:0}
+.helpnav{display:flex;flex-direction:column;gap:2px;border-right:1px solid #e6eaf0;padding-right:10px}
+.helpbody{min-width:0;overflow-wrap:anywhere;padding-bottom:10px}
+.helpbody h1{font-size:25px;margin-bottom:6px}
+.helpbody h2{font-size:19px;margin:4px 0 10px;color:#075cc9}
+.helpbody p{margin:8px 0}
+.helpbody ol,.helpbody ul{margin:6px 0;padding-left:22px}
+.helpbody li{margin:4px 0}
+.helpbody code,.helpbody pre{background:#eef2ff;color:#1e3a8a;border-radius:5px;padding:2px 5px;font:13px ui-monospace,Menlo,monospace}
+.helpbody pre{padding:10px;white-space:pre-wrap}
+.helpbody .note{background:#fff7ed;border-left:4px solid #f59e0b;padding:8px 12px;border-radius:6px;margin:10px 0}
+.helpbody a{color:#075cc9}
+.banner{background:#fdeceb;color:#8f2b22;border:1px solid #f2bcb5;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.banner.info{background:#eef5ff;color:#17458f;border-color:#bcd4f7}
+.spin{width:14px;height:14px;border:2px solid #b9d0ff;border-top-color:#0967df;border-radius:50%;display:inline-block;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{padding:16px 0;color:#778599}
+@media(max-width:860px){
   main{grid-template-columns:180px 1fr}
   article{padding:44px 22px 20px}
   nav{padding-inline:10px}
@@ -56,148 +102,470 @@ footer{justify-content:flex-end}
   .hero{padding:20px}
   .hero svg{width:25%}
   h2{font-size:21px}
-  .row{gap:8px;font-size:14px}
+  .upd{grid-template-columns:1fr auto}
+  .upd .btns{grid-column:1/-1;justify-content:flex-start}
+  .helpwrap{grid-template-columns:1fr}
+  .helpnav{border-right:0;flex-direction:row;flex-wrap:wrap}
 }
 @media(prefers-color-scheme:dark){
   :root{color-scheme:dark}
   body,main{color:#f3f5fa;background:#21232a}
   nav{background:#191b22;border-color:#363943}
   button[aria-current]{color:#a1ceff;background:#203b5f}
-  small,p,span,.row svg,summary svg{color:#bcc6d7}
-  .box,fieldset,.row+.row,label+label{border-color:#424753}
+  small,p,span,.row svg,summary svg,.muted,.upd .cur{color:#bcc6d7}
+  .box,fieldset,.row+.row,label+label,.upd+.upd,.logbox,.helpnav{border-color:#424753}
   .hero{background:linear-gradient(115deg,#26354c,#213e64)}
   [role=alert]{color:#ff998e}
+  .btn{background:#2a2d36;border-color:#4a4f5c}
+  .btn:hover:not(:disabled){background:#333744}
+  .btn.danger{color:#ff998e;border-color:#6a3a36}
+  input[type=text],input[type=password],select{background:#2a2d36;border-color:#4a4f5c;color:#f3f5fa}
+  input[readonly]{background:#1c1e24;color:#bcc6d7}
+  .modal>div{background:#272a32}
+  .banner{background:#4a2320;color:#ffc7bf;border-color:#7a3a35}
+  .banner.info{background:#1f3457;color:#cfe0ff;border-color:#35538a}
+  .helpbody h2,.helpbody a{color:#8fbfff}
+  .helpbody code,.helpbody pre{background:#2c3550;color:#c9d6ff}
+  .helpbody .note{background:#3a2f1f}
 }
 </style>
 <main>
 <nav aria-label="Разделы">
 <b><svg viewBox="0 0 32 32" aria-hidden="true"><path stroke="none" fill="white" d="M10 7Q5 7 3 16L2 22Q2 28 8 24L12 20H20L24 24Q30 28 30 22L29 16Q27 7 22 7Z"/><path stroke="#1871ed" d="M7 14H13M10 11V17M21 15h.2M24 12h.2" stroke-width="2.5"/></svg>PS5 Setup</b>
-<button aria-current="page" data-page="home"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Обзор</button>
+<button data-page="home" aria-current="page"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Обзор</button>
 <button data-page="updates"><svg viewBox="0 0 24 24"><path d="M21 4v6h-6m-12 10v-6h6M4 9a8.5 8.5 0 0 1 16.5 0M20 15a8.5 8.5 0 0 1-16.5 0"/></svg>Обновления</button>
+<button data-page="instances"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.1M7 16.5h.1"/></svg>Мои установки</button>
 <button data-page="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.1"/></svg>Справка</button>
 <button data-page="settings"><svg viewBox="0 0 24 24"><path d="m10 2-.6 2.5-2 .9L5 4l-2 3 1.8 2-.6 2-2.2 1v2l2.6.8 1 2-1.1 2.4 2.7 1.7 2.2-1.6 2.1.6L12 22h3l.6-2.7 1.9-1 2 .9 2-3-1.7-2 .3-2.1 2-1-.7-3-2.5-.3-1.2-1.7.7-2-3-1.3-1.8 1.6-1.4-.2-.5-2.2Z"/><circle cx="12" cy="12" r="3.4"/></svg>Настройки</button>
 </nav>
 <article>
-<header><h1>Обзор</h1><small>Предпросмотр</small></header>
-<section id="home">
-<div class="hero">
-<div><h2 id="status">Первый запуск</h2><p id="hint">Выберите режим для этой панели.</p><button class="primary" id="choose">Выбрать режим</button></div>
-<svg viewBox="0 0 186 144" aria-hidden="true">
-<defs>
-<linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#a2eefb"/><stop offset="1" stop-color="#497afa"/></linearGradient>
-<linearGradient id="wave" x2=".6" y2="1"><stop stop-color="#fcffff"/><stop offset=".65" stop-color="#53baff"/><stop offset="1" stop-color="#2665ee"/></linearGradient>
-<linearGradient id="steel" x2="0" y2="1"><stop stop-color="#7584a2"/><stop offset=".8" stop-color="#dce5f2"/><stop offset="1" stop-color="#a1aec4"/></linearGradient>
-<clipPath id="screen"><rect x="13" y="13" width="160" height="92" rx="5"/></clipPath>
-</defs>
-<ellipse cx="93" cy="135" rx="54" ry="4" fill="#2f5599" opacity=".09"/>
-<path d="M78 104h30l4 25 11 4q3 3-3 3H66q-6 0-3-3l11-4z" fill="url(#steel)"/>
-<rect x="7" y="7" width="172" height="104" rx="10" fill="#22304d"/>
-<g clip-path="url(#screen)"><rect width="186" height="110" fill="url(#sky)"/>
-<path d="M0 110V30C69 122 113 5 194 9v101" fill="url(#wave)"/>
-<path d="M0 104C58 125 111 12 190 48v65H0" fill="#1848d3"/>
-<path d="M0 67C53 15 88 150 190 59v61H0" fill="url(#wave)"/>
-<path d="M0 74C53 48 105 148 190 78v35H0" fill="#2163f4"/></g>
-</svg>
+<header><h1 id="title">Обзор</h1><small><i class="dot" id="chipdot"></i><span id="chip" style="margin:0"></span></small></header>
+<div id="banner" class="banner" role="alert" hidden></div>
+<section id="home"></section>
+<section id="updates" hidden></section>
+<section id="instances" hidden></section>
+<section id="help" hidden></section>
+<section id="settings" hidden></section>
+<div class="logbox">
+<details id="logbox"><summary><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>Журнал<span id="logLast">Нет событий</span></summary>
+<div class="logtools"><button class="btn sm" data-act="openLogs">Открыть папку downloads</button><button class="btn sm" data-act="clearLog">Очистить</button></div>
+<pre id="log"></pre></details>
 </div>
-<h3>Параметры</h3>
-<div class="box">
-<div class="row"><svg viewBox="0 0 24 24"><path d="M2 7h5m6 0h9M2 17h10m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Режим работы<span id="mode">Не выбран</span></div>
-<div class="row"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M2 20h20"/></svg>Компьютер<span>Этот Mac</span></div>
-</div>
-<details><summary><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>Журнал<span id="last">Нет событий</span></summary>
-<p id="log">Здесь появится последнее изменение режима.</p></details>
-</section>
-<section id="updates" hidden>
-  <div class="box"><div class="row">PS5 Setup Preview<span>Версия 0.1</span></div></div>
-  <h3>Локальная сборка</h3>
-  <p>Панель работает без сети. Автоматическая проверка обновлений отключена.</p>
-</section>
-<section id="help" hidden>
-  <h2>О панели</h2>
-  <p>Здесь можно выбрать режим и посмотреть, как изменится обзор. Панель сохраняет выбор на этом Mac и не запускает службы.</p>
-  <h3>Горячие клавиши</h3>
-  <div class="box">
-    <div class="row">Настройки<span>⌘ ,</span></div>
-    <div class="row">Отменить изменения<span>Esc</span></div>
-    <div class="row">Закрыть панель<span>⌘ W</span></div>
-  </div>
-</section>
-<section id="settings" hidden>
-  <h2>Режим работы</h2>
-  <p>Настройка действует только в этой панели.</p>
-  <form>
-    <fieldset aria-label="Режим">
-      <label><input type="radio" name="mode" value="native" required>Служба macOS</label>
-      <label><input type="radio" name="mode" value="docker">Docker</label>
-    </fieldset>
-    <p role="alert" hidden>Не удалось сохранить выбор на этом Mac.</p>
-    <footer><button type="button" id="cancel">Отмена</button><button class="primary">Сохранить</button></footer>
-  </form>
-</section>
 </article>
 </main>
+<div id="modal" hidden></div>
 <script>
-const get = id => document.getElementById(id)
-const form = document.querySelector('form')
-const error = form.querySelector('[role=alert]')
-const pages = document.querySelectorAll('[data-page]')
-const modes = {native: 'Служба macOS', docker: 'Docker'}
-let current = ''
+'use strict'
+const bridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.panel
+const send = (action, data) => { if (bridge) bridge.postMessage(Object.assign({action}, data || {})); else console.warn('no bridge', action, data) }
+let S = null
+let page = 'home'
+let choice = {}            // component key -> selected tag
+let selInstance = null
+let showRemoteForm = false
+let helpIdx = 0
+let pendingPr54 = null
+let modal = null
+let bannerTimer = null
+const order = ['autoloader', 'payloadmanager', 'kstuff', 'shadowmountplus', 'ps5upload']
+const MODE = {native: 'Служба macOS', docker: 'Docker'}
+const $ = id => document.getElementById(id)
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]))
+const ipok = v => /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/.test(String(v || '').trim())
 
-function show(page) {
-  for (const button of pages) {
-    const id = button.dataset.page
-    get(id).hidden = id !== page
-    if (id === page) {
-      button.setAttribute('aria-current', 'page')
-      document.querySelector('h1').textContent = button.textContent
+function note(text, kind) {
+  const b = $('banner'); b.className = 'banner' + (kind === 'info' ? ' info' : ''); b.textContent = text; b.hidden = false
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { b.hidden = true }, kind === 'info' ? 6000 : 12000)
+}
+
+// ------------------------------------------------------------------ events from the app
+window.panelEvent = ev => {
+  if (!ev || !ev.kind) return
+  const d = ev.data || {}
+  switch (ev.kind) {
+    case 'snapshot': S = d; render(); break
+    case 'status':
+      if (S) { if (d.native) S.native = d.native; if (d.service) S.service = d.service; if (d.docker) S.docker = d.docker; if (page === 'home') renderHome() }
+      break
+    case 'log': if (S) { S.log.push(d.line); appendLog(d.line) } break
+    case 'log_clear': if (S) { S.log = []; $('log').textContent = ''; $('logLast').textContent = 'Нет событий' } break
+    case 'busy':
+      if (S) { S.busy = d.busy; S.taskTitle = d.title || ''; renderBusy(); if (page === 'home') renderHome() }
+      break
+    case 'updates':
+      if (S) { S.componentsStatus = d.status; S.updatesBusy = d.busy; if (page === 'updates') renderUpdates() }
+      break
+    case 'releases':
+      if (S) { S.releases[d.key] = d.releases; if (page === 'updates') renderUpdates(); if (modal) modal = Object.assign({}, modal); }
+      break
+    case 'component_installed':
+      if (S && S.components[d.key]) { S.components[d.key].current = d.tag; if (page === 'updates') renderUpdates() }
+      break
+    case 'pr54': if (S) { S.pr54 = d.enabled; if (page === 'updates') renderUpdates() } break
+    case 'remote_busy':
+      remoteBusy = !!d.busy
+      if (S) { S.remoteBusy = !!d.busy; if (page === 'instances') renderInstances() }
+      break
+    case 'remote_error': note(d.message || 'Ошибка'); break
+    case 'remote_test': note(d.ok ? 'Подключение успешно.' : ('Не удалось подключиться: ' + d.message), d.ok ? 'info' : 'err'); break
+    case 'remote_added': showRemoteForm = false; selInstance = d.id; break
+    case 'status_ack': break
+  }
+}
+let remoteBusy = false
+
+// ------------------------------------------------------------------ rendering helpers
+function chip(text, cls) { $('chip').textContent = text; $('chipdot').className = 'dot ' + (cls || '') }
+function renderBusy() {
+  document.querySelectorAll('[data-act]').forEach(b => { if (b.dataset.nobusy === undefined && S && S.busy) b.disabled = true })
+  if (S && !S.busy) document.querySelectorAll('[data-act]').forEach(b => { b.disabled = false })
+  if (S) {
+    if (S.busy) chip('Выполняется: ' + (S.taskTitle || '…'), 'run')
+    else if (S.native === 'running' || S.service === 'running') chip('Работает', 'ok')
+    else if (S.modeChosen) chip(MODE[S.mode] + ' · ' + (S.mode === 'native' ? nativeLabel() : dockerLabel()), S.mode === 'native' ? (S.native === 'stopped' ? 'warn' : (S.native === 'running' ? 'ok' : 'err')) : (S.docker.ok ? 'ok' : 'warn'))
+    else chip('Первый запуск', 'warn')
+  }
+  if (page === 'home' && S) renderHome()
+}
+
+function nativeLabel() { return ({running: 'работает', stopped: 'остановлена', missing: 'не установлена'})[S.native] || 'не установлена' }
+function dockerLabel() {
+  const a = S.active || {}
+  if (a.kind === 'remote') return a.installed ? 'удалённый сервер' : 'не установлено'
+  return ({running: 'работает', stopped: 'остановлена', not_installed: 'не установлено'})[S.service] || 'не установлено'
+}
+
+function render() {
+  if (!S) return
+  if (selInstance === null) selInstance = (S.active && S.active.id) || 'local'
+  renderLog()
+  renderBusy()
+  $('title').textContent = ({home: 'Обзор', updates: 'Обновления', instances: 'Мои установки', help: 'Справка', settings: 'Настройки'})[page]
+  for (const b of document.querySelectorAll('[data-page]')) b.toggleAttribute('aria-current', b.dataset.page === page)
+  for (const id of ['home', 'updates', 'instances', 'help', 'settings']) $(id).hidden = id !== page
+  if (page === 'home') renderHome()
+  if (page === 'updates') renderUpdates()
+  if (page === 'instances') renderInstances()
+  if (page === 'help') renderHelp()
+  if (page === 'settings') renderSettings()
+}
+
+function tvSvg() {
+  return `<svg viewBox="0 0 186 144" aria-hidden="true"><defs><linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#a2eefb"/><stop offset="1" stop-color="#497afa"/></linearGradient><linearGradient id="wave" x2=".6" y2="1"><stop stop-color="#fcffff"/><stop offset=".65" stop-color="#53baff"/><stop offset="1" stop-color="#2665ee"/></linearGradient><linearGradient id="steel" x2="0" y2="1"><stop stop-color="#7584a2"/><stop offset=".8" stop-color="#dce5f2"/><stop offset="1" stop-color="#a1aec4"/></linearGradient><clipPath id="screen"><rect x="13" y="13" width="160" height="92" rx="5"/></clipPath></defs><ellipse cx="93" cy="135" rx="54" ry="4" fill="#2f5599" opacity=".09"/><path d="M78 104h30l4 25 11 4q3 3-3 3H66q-6 0-3-3l11-4z" fill="url(#steel)"/><rect x="7" y="7" width="172" height="104" rx="10" fill="#22304d"/><g clip-path="url(#screen)"><rect width="186" height="110" fill="url(#sky)"/><path d="M0 110V30C69 122 113 5 194 9v101" fill="url(#wave)"/><path d="M0 104C58 125 111 12 190 48v65H0" fill="#1848d3"/><path d="M0 67C53 15 88 150 190 59v61H0" fill="url(#wave)"/><path d="M0 74C53 48 105 148 190 78v35H0" fill="#2163f4"/></g></svg>`
+}
+
+// ------------------------------------------------------------------ home
+function heroModel() {
+  const a = S.active || {}
+  if (!S.modeChosen) return {title: 'Первый запуск', hint: 'Выберите режим работы: служба macOS без Docker или Docker.', primary: 'Выбрать режим', act: 'chooseMode', cls: 'primary'}
+  if (S.mode === 'native') {
+    if (S.native === 'running') return {title: 'Служба macOS работает', hint: `DNS для PS5: ${S.localIp} · PS5Upload: http://${S.localIp}:19113. PS5: DNS вручную = ${S.localIp}, затем «Руководство пользователя».`, primary: 'Остановить', act: 'nativeStop', cls: 'primary'}
+    if (S.native === 'stopped') return {title: 'Служба macOS остановлена', hint: 'Запустите службу, чтобы снова поднять DNS, HTTP/HTTPS и PS5Upload.', primary: 'Запустить службу', act: 'nativeInstall', cls: 'primary'}
+    return {title: 'Служба macOS не установлена', hint: 'Локальный DNS, HTTP/HTTPS, watcher и PS5Upload. Права администратора не нужны, нужен свободный порт 53.', primary: 'Установить службу', act: 'nativeInstall', cls: 'primary'}
+  }
+  if (a.kind === 'remote') {
+    const where = `${a.user}@${a.host}:${a.port} · ${a.dir}`
+    if (a.installed) return {title: 'Удалённый сервер: установлено', hint: where + (S.docker.ok ? ' · Docker готов' : ' · Docker недоступен'), primary: 'Обновить сервис', act: 'remoteUpdate', cls: 'primary'}
+    return {title: 'Удалённый сервер', hint: where + (S.docker.ok ? ' · Docker готов — можно устанавливать' : ' · проверю Docker при установке'), primary: 'Установить / запустить', act: 'remoteInstall', cls: 'primary'}
+  }
+  if (S.service === 'running') return {title: 'Docker: установлено и работает', hint: `PS5Upload: http://${S.serverIp}:19113 · DNS для PS5: ${S.serverIp}`, primary: 'Остановить', act: 'dockerStop', cls: 'primary'}
+  if (S.service === 'stopped') return {title: 'Docker: установлено, остановлено', hint: 'Запустите / обновите стек — данные сохранятся.', primary: 'Запустить / обновить', act: 'dockerUpdate', cls: 'primary'}
+  if (!S.docker.ok) return {title: 'Docker не готов', hint: S.docker.msg || 'Docker не найден или не запущен.', primary: 'Установить / запустить', act: 'dockerInstall', cls: 'primary', disabled: true}
+  return {title: 'Docker готов — можно устанавливать', hint: 'Установщик создаст .env, соберёт образ и запустит контейнеры.', primary: 'Установить / запустить', act: 'dockerInstall', cls: 'primary'}
+}
+
+function renderHome() {
+  if (!S) return
+  const h = heroModel()
+  const a = S.active || {}
+  const sec = []
+  const btn = (act, text, cls) => `<button class="${cls || 'btn'}" data-act="${act}"${S.busy ? ' disabled' : ''}>${text}</button>`
+  if (S.modeChosen) {
+    sec.push(btn('primary', h.primary, 'primary'))
+    if (S.mode === 'native') {
+      if (S.native !== 'missing') sec.push(btn('nativeInstall', S.native === 'running' ? 'Переустановить' : 'Запустить службу'))
+      if (S.native !== 'missing') sec.push(btn('nativeUninstall', 'Удалить службу', 'btn danger'))
+      sec.push(btn('nativeLogs', 'Журнал службы'))
+    } else if (a.kind === 'remote') {
+      if (a.installed) sec.push(btn('remoteStop', 'Остановить'))
+      if (a.installed) sec.push(btn('remoteUninstall', 'Удалить установку', 'btn danger'))
+      sec.push(btn('remoteLogs', 'Журнал сервера'))
+      sec.push(btn('checkDocker', 'Проверить Docker на сервере'))
     } else {
-      button.removeAttribute('aria-current')
+      if (S.service !== 'not_installed') sec.push(btn('dockerUpdate', 'Обновить сервис'))
+      if (S.service !== 'not_installed') sec.push(btn('dockerUninstall', 'Удалить установку', 'btn danger'))
+      sec.push(btn('checkDocker', 'Проверить Docker'))
+      sec.push(btn('dockerLogs', 'Журнал контейнеров'))
     }
-  }
-  if (page === 'settings') {
-    form.elements.mode.value = current || 'native'
-    error.hidden = true
-  }
-}
-function render(mode) {
-  if (mode !== 'native' && mode !== 'docker') return
-  current = mode
-  get('mode').textContent = modes[mode]
-  get('status').textContent = 'Режим выбран'
-  get('hint').textContent = 'В панели сохранён режим «' + modes[mode] + '».'
-  get('choose').textContent = 'Изменить режим'
-}
-for (const button of pages) button.onclick = () => show(button.dataset.page)
-get('choose').onclick = () => show('settings')
-get('cancel').onclick = () => show('home')
-document.onkeydown = event => {
-  if (event.metaKey && event.code === 'Comma') {
-    event.preventDefault()
-    show('settings')
-  }
-  if (event.key === 'Escape' && !get('settings').hidden) show('home')
-}
-form.onsubmit = event => {
-  event.preventDefault()
-  const value = form.elements.mode.value
-  if (value !== current) {
-    try {
-      localStorage.setItem('mode', value)
-    } catch {
-      error.hidden = false
-      return
+    if (S.mode === 'native' && S.native === 'running' || S.mode === 'docker' && S.service === 'running') {
+      sec.push(btn('openUI', 'Открыть PS5Upload'))
+      sec.push(btn('sendAutoloader', 'Установить ElNino на PS5'))
     }
-    render(value)
-    get('last').textContent = 'Режим изменён'
-    get('log').textContent = 'Выбран режим «' + modes[value] + '».'
+    if (S.mode === 'native') sec.push(btn('sendAutoloader', 'Установить ElNino на PS5'))
+    sec.push(btn('checkPS5', 'Проверить порты PS5'))
+    sec.push(btn('openGuide', 'Руководство'))
+  } else {
+    sec.push(btn('chooseMode', h.primary, 'primary'))
   }
-  show('home')
+  const rows = []
+  rows.push(`<div class="row"><svg viewBox="0 0 24 24"><path d="M2 7h5m6 0h9M2 17h10m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Режим работы<span>${S.modeChosen ? esc(MODE[S.mode]) : 'Не выбран'}</span></div>`)
+  if (a.kind === 'remote') {
+    rows.push(`<div class="row"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>Сервер<span>${esc(a.user)}@${esc(a.host)}:${esc(a.port)}</span></div>`)
+  } else {
+    rows.push(`<div class="row"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M2 20h20"/></svg>Этот Mac<span>${esc(S.localIp)}</span></div>`)
+  }
+  rows.push(`<div class="row"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>IP PlayStation 5<span>${esc(S.ps5Ip)}</span></div>`)
+  if (S.modeChosen && S.mode === 'docker') rows.push(`<div class="row"><svg viewBox="0 0 24 24"><path d="M3 12h18M5 12V8h4v4m2 0V6h4v6m2 0V9h4v3M3 12c0 5 3 8 9 8s9-3 9-8"/></svg>Docker<span>${esc(S.docker.msg || '—')}</span></div>`)
+  if (S.modeChosen && S.mode === 'native') rows.push(`<div class="row"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>Служба macOS<span>${esc(nativeLabel())}</span></div>`)
+  if (S.modeChosen && S.mode === 'docker') rows.push(`<div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Сервис<span>${esc(dockerLabel())}</span></div>`)
+  $('home').innerHTML = `
+    <div class="hero"><div><h2>${esc(h.title)}</h2><p>${esc(h.hint)}</p><div class="actions">${sec.join('')}</div></div>${tvSvg()}</div>
+    <h3>Параметры</h3><div class="box">${rows.join('')}</div>
+    <p class="muted" style="margin-top:12px">IP и режим меняются в «Настройках» (⌘ ,). «Обновления» — версии ElNino, PM NG, kstuff, ShadowMountPlus и PS5Upload.</p>`
 }
-try {
-  render(localStorage.getItem('mode'))
-} catch {
-  get('hint').textContent = 'Локальное хранилище недоступно.'
+
+// ------------------------------------------------------------------ updates
+function renderUpdates() {
+  if (!S) return
+  const comps = S.components || {}
+  const rows = []
+  for (const key of order) {
+    const c = comps[key]; if (!c) continue
+    const rels = S.releases[key] || []
+    const tags = rels.map(r => r.tag)
+    if (!choice[key] || !tags.includes(choice[key])) choice[key] = tags.includes(c.current) ? c.current : (tags[0] || '')
+    const latest = tags[0] || '—'
+    const opts = tags.length ? tags.map(t => `<option value="${esc(t)}"${t === choice[key] ? ' selected' : ''}>${esc(t)}</option>`).join('') : `<option value="">Загрузка…</option>`
+    const instBtn = c.localOnly
+      ? `<button class="btn sm" disabled>В комплекте</button>`
+      : `<button class="btn sm primary" data-act="installComponent" data-key="${esc(key)}"${(S.busy || !tags.length) ? ' disabled' : ''}>Установить</button>`
+    rows.push(`<div class="upd"><div><div class="name">${esc(c.name)}</div><div class="cur">Установлено: ${esc(c.current)} · последняя: ${esc(latest)}</div></div>
+      <select data-choice="${esc(key)}" aria-label="Версия ${esc(c.name)}">${opts}</select>
+      <span class="muted" style="margin:0;text-align:left">${esc(c.repo)}</span>
+      <div class="btns"><button class="btn sm" data-act="notes" data-key="${esc(key)}"${tags.length ? '' : ' disabled'}>Что нового</button>${instBtn}</div></div>`)
+  }
+  const pr = S.pr54
+  $('updates').innerHTML = `
+    <h2>Обновления PS5 Jailbreak</h2>
+    <p>Выберите версию и нажмите «Установить». Список версий загружается с GitHub (нужен интернет на компьютере).</p>
+    <p class="muted">Цель: ${esc(S.mode === 'native' ? 'Служба macOS (без Docker)' : (S.active.kind === 'remote' ? 'Удалённый сервер ' + S.active.user + '@' + S.active.host : 'Этот компьютер — локальный Docker'))}</p>
+    <div class="box" style="margin-top:16px;padding:4px 18px">${rows.join('')}</div>
+    <h3>ElNino WebKit-страница</h3>
+    <div class="box"><div class="upd"><div><div class="name">Серверная страница первого запуска</div><div class="cur">PR #54 — базовый коммит ${esc('8f31ebd')} с повторными попытками при P12FD_ENTRY_MISS; upstream — без локальных исправлений. Встроенная страница официального ElNino Autoloader 1.0.8 не меняется.</div></div>
+      <select data-change="pr54" aria-label="Вариант страницы"><option value="1"${pr ? ' selected' : ''}>PR #54 (локальный, рекомендуется)</option><option value="0"${pr ? '' : ' selected'}>upstream 8f31ebd (без патча)</option></select><span></span>
+      <div class="btns"><button class="btn sm" data-act="applyPr54"${S.busy ? ' disabled' : ''}>Применить</button></div></div></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:18px"><button class="btn" data-act="fetchReleases"${S.busy ? ' disabled' : ''}>Проверить версии</button><button class="btn" data-act="goHome">Назад</button><span class="muted" style="margin-left:auto">${S.updatesBusy ? '<span class="spin"></span>' : ''}${esc(S.componentsStatus || '')}</span></div>`
 }
+
+function showNotes(key) {
+  const c = S.components[key]; const rels = S.releases[key] || []
+  const rel = rels.find(r => r.tag === choice[key]) || rels[0]
+  if (!rel) return
+  modal = {key, tag: rel.tag}
+  const m = $('modal'); m.hidden = false
+  m.innerHTML = `<div class="modal" data-act="closeModal"><div><h2>${esc(c.name)} ${esc(rel.tag)}</h2><p class="muted">Опубликовано: ${esc((rel.published_at || '').slice(0, 10))}</p><pre>${esc(rel.body || 'Описание релиза не заполнено.')}</pre><footer><button class="btn" data-act="openExternal" data-url="${esc(rel.html_url || '')}">Открыть на GitHub</button><button class="btn primary" data-act="closeModal">Закрыть</button></footer></div></div>`
+}
+
+// ------------------------------------------------------------------ instances
+function renderInstances() {
+  if (!S) return
+  const list = S.instances || []
+  selInstance = list.some(i => i.id === selInstance) ? selInstance : (S.active.id || 'local')
+  const rows = list.map(i => {
+    const badge = i.kind === 'remote' ? `удалённый · ${esc(i.user)}@${esc(i.host)}:${esc(i.port)} · ${esc(i.remoteDir)}` : `локальный · ${esc(i.serverIp || S.localIp)}`
+    const state = i.kind === 'remote' ? (i.installed ? 'установлено' : 'не установлено') : ((S.mode === 'native' ? S.native === 'running' : S.service === 'running') ? 'работает' : (S.mode === 'native' ? (S.native === 'stopped' ? 'остановлено' : 'не установлено') : (S.service === 'stopped' ? 'остановлено' : 'не установлено')))
+    return `<label class="opt row" style="padding:12px 0"><input type="radio" name="inst" value="${esc(i.id)}"${i.id === selInstance ? ' checked' : ''} data-select="instance"><b style="margin:0;font-size:15px;letter-spacing:0;display:block">${esc(i.name)}${i.id === S.active.id ? ' <span class="muted">(активна)</span>' : ''}</b><span>${badge} · ${esc(state)}</span></label>`
+  }).join('') || '<div class="empty">Список пуст</div>'
+  const form = showRemoteForm ? `
+    <h3>Новый удалённый сервер (Docker по SSH)</h3>
+    <div class="box" style="padding:14px 18px">
+      <div class="grid">
+        <label class="opt" style="display:block;border:0"><span class="muted" style="display:block;margin:0 0 4px">SSH-хост (IP или домен)</span><input id="rHost" type="text" value="${esc(remoteDraft.host)}" placeholder="192.168.1.10" autocomplete="off"></label>
+        <div style="width:110px"><span class="muted" style="display:block;margin:0 0 4px">SSH-порт</span><input id="rPort" type="text" value="${esc(remoteDraft.port)}"></div>
+        <label class="opt" style="display:block;border:0"><span class="muted" style="display:block;margin:0 0 4px">Пользователь</span><input id="rUser" type="text" value="${esc(remoteDraft.user)}"></label>
+        <div></div>
+        <label class="opt" style="display:block;border:0"><span class="muted" style="display:block;margin:0 0 4px">SSH-пароль (или используйте ключ)</span><input id="rPass" type="password" value="${esc(remoteDraft.password)}" autocomplete="off"></label>
+        <div></div>
+        <label class="opt" style="display:block;border:0"><span class="muted" style="display:block;margin:0 0 4px">Приватный SSH-ключ (путь, необязательно)</span><input id="rKey" type="text" value="${esc(remoteDraft.key)}" placeholder="~/.ssh/id_ed25519" autocomplete="off"></label>
+        <div></div>
+        <label class="opt" style="display:block;border:0"><span class="muted" style="display:block;margin:0 0 4px">Каталог на сервере</span><input id="rDir" type="text" value="${esc(remoteDraft.dir)}"></label>
+        <div></div>
+      </div>
+      <label class="opt" style="gap:10px;border:0;padding-top:12px"><input type="checkbox" id="rRemember"${remoteDraft.remember ? ' checked' : ''}>Запомнить SSH-пароль в связке ключей macOS</label>
+      <p class="muted" style="margin:4px 0 0">По умолчанию пароль хранится только в памяти до закрытия приложения. При подключении панель проверит Docker и Compose на сервере; если их нет — предложит установить (нужен root).</p>
+      <footer style="margin-bottom:12px"><button class="btn" data-act="remoteTest"${remoteBusy ? ' disabled' : ''}>Проверить подключение</button><button class="btn primary" data-act="remoteAdd"${remoteBusy ? ' disabled' : ''}>${remoteBusy ? 'Подключение…' : 'Подключить и использовать'}</button><button class="btn" data-act="remoteCancel">Отмена</button></footer>
+    </div>` : ''
+  $('instances').innerHTML = `
+    <h2>Мои установки</h2>
+    <p>Выберите установку, чтобы работать с ней. «Новый сервер» добавит ещё один удалённый Docker-хост.</p>
+    <div class="box" style="margin-top:14px;padding:4px 18px">${rows}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+      <button class="btn primary" data-act="instUse"${S.busy ? ' disabled' : ''}>Использовать выбранную</button>
+      <button class="btn" data-act="remoteNew"${S.busy ? ' disabled' : ''}>Новый сервер…</button>
+      <button class="btn" data-act="instLocal"${S.busy ? ' disabled' : ''}>Локальный ПК</button>
+      <button class="btn danger" data-act="instRemove"${S.busy ? ' disabled' : ''}>Убрать из списка</button>
+      <button class="btn" data-act="goHome">Назад</button>
+    </div>
+    ${S.active.kind === 'remote' ? '<div style="margin-top:12px"><button class="btn" data-act="disableRemote">Отключить удалённый режим</button></div>' : ''}
+    ${form}`
+}
+let remoteDraft = {host: '', port: '22', user: 'root', password: '', key: '', dir: '/root/ps5-jailbreak', remember: false}
+function readRemoteDraft() {
+  if (!showRemoteForm) return remoteDraft
+  const v = id => { const e = $(id); return e ? e.value : '' }
+  remoteDraft = {host: v('rHost').trim(), port: v('rPort').trim() || '22', user: v('rUser').trim(), password: v('rPass'), key: v('rKey').trim(), dir: v('rDir').trim(), remember: !!($('rRemember') && $('rRemember').checked)}
+  return remoteDraft
+}
+
+// ------------------------------------------------------------------ help
+function helpSections(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  for (const img of Array.from(doc.querySelectorAll('img'))) img.remove()
+  for (const a of Array.from(doc.querySelectorAll('a'))) { a.setAttribute('data-href', a.getAttribute('href') || ''); a.removeAttribute('href') }
+  const out = []; let cur = null; const pre = []
+  for (const node of Array.from(doc.body.children)) {
+    let h2 = null
+    if (node.tagName === 'H2') h2 = node
+    else if (node.classList && node.classList.contains('section')) h2 = node.querySelector('h2')
+    if (h2) {
+      const id = h2.id || ('s' + out.length)
+      const title = h2.textContent.trim()
+      if (!out.length && pre.length) { cur = {id, title, nodes: pre.concat([node])}; pre.length = 0 }
+      else cur = {id, title, nodes: [node]}
+      out.push(cur)
+    } else if (cur) cur.nodes.push(node)
+    else pre.push(node)
+  }
+  if (!out.length && pre.length) out.push({id: 'quickstart', title: 'Справка', nodes: pre})
+  return out.map(s => ({id: s.id, title: s.title, html: s.nodes.map(n => n.outerHTML).join('')}))
+}
+let helpCache = null
+function renderHelp() {
+  if (!S) return
+  if (!helpCache || helpCache.html !== (S.help && S.help.html)) helpCache = {html: S.help && S.help.html || '', list: helpSections((S.help && S.help.html) || '')}
+  const list = helpCache.list
+  if (helpIdx >= list.length) helpIdx = 0
+  const nav = list.map((s, i) => `<button class="btn" style="justify-content:flex-start;border:0;text-align:left" data-act="helpSec" data-i="${i}"${i === helpIdx ? ' aria-current="page"' : ''}>${esc(s.title)}</button>`).join('')
+  $('help').innerHTML = `<div class="helpwrap"><div class="helpnav" aria-label="Разделы справки">${nav}<p class="muted" style="padding:10px 4px;margin-top:auto">Справка из docs/help.html. Иллюстрации интерфейса Windows скрыты.</p></div><div class="helpbody" id="helpBody">${list[helpIdx] ? list[helpIdx].html : '<p>Файл docs/help.html не найден.</p>'}</div></div>`
+}
+
+// ------------------------------------------------------------------ settings
+function renderSettings() {
+  if (!S) return
+  const native = S.mode === 'native'
+  $('settings').innerHTML = `
+    <h2>${S.modeChosen ? 'Режим работы' : 'Как запускать PS5 Jailbreak?'}</h2>
+    <p>${S.modeChosen ? 'Можно поменять в любой момент. Настройки применяются к этому Mac.' : 'Выберите один раз — потом можно поменять в левом меню.'}</p>
+    <div class="box" style="margin-top:16px;padding:14px 18px">
+      <label class="opt" style="padding:8px 0"><input type="radio" name="mode" value="native"${native ? ' checked' : ''} data-mode>Служба macOS — без Docker, права администратора не нужны, нужен свободный порт 53</label>
+      <label class="opt" style="padding:8px 0"><input type="radio" name="mode" value="docker"${native ? '' : ' checked'} data-mode>Docker — локальный Docker Desktop или удалённый сервер по SSH</label>
+    </div>
+    <h3>Параметры сети</h3>
+    <div class="box" style="padding:14px 18px">
+      <div class="grid">
+        <label class="opt" style="display:block;border:0;padding:6px 0"><span class="muted" style="display:block;margin:0 0 4px">IP этого компьютера / сервера (DNS для PS5)</span><input id="setServer" type="text" value="${esc(native ? S.localIp : S.serverIp)}"${native ? ' readonly' : ''}></label>
+        <span class="muted" style="margin:8px 0 0;align-self:end">${native ? 'LAN-IP этого Mac' : 'LAN-IP Mac или удалённого сервера'}</span>
+        <label class="opt" style="display:block;border:0;padding:6px 0"><span class="muted" style="display:block;margin:0 0 4px">IP PlayStation 5</span><input id="setPs5" type="text" value="${esc(S.ps5Ip)}" placeholder="192.168.1.50"></label>
+        <span class="muted" style="margin:8px 0 0;align-self:end">Настройки PS5 → Сеть → Состояние подключения</span>
+      </div>
+    </div>
+    <p role="alert" id="setErr" hidden style="margin-top:10px"></p>
+    <footer style="justify-content:flex-start"><button class="btn primary" data-act="saveSettings"${S.busy ? ' disabled' : ''}>Сохранить</button><button class="btn" data-act="settingsCancel">Отмена</button></footer>
+    <p class="muted" style="margin-top:14px">Версия панели ${esc(S.version)} · папка установки: ${esc(S.project)}</p>`
+}
+
+// ------------------------------------------------------------------ log
+function renderLog() {
+  if (!S) return
+  const el = $('log'); el.textContent = (S.log || []).join('\n')
+  $('logLast').textContent = S.log && S.log.length ? S.log[S.log.length - 1] : 'Нет событий'
+}
+function appendLog(line) {
+  const el = $('log'); el.textContent += (el.textContent ? '\n' : '') + line
+  if ($('logbox').open) el.scrollTop = el.scrollHeight
+  $('logLast').textContent = line || 'Нет событий'
+}
+
+// ------------------------------------------------------------------ actions
+document.addEventListener('click', e => {
+  const pb = e.target.closest('[data-page]')
+  if (pb) { page = pb.dataset.page; if (page === 'updates' && S && !Object.keys(S.releases || {}).length && !S.updatesBusy) send('fetchReleases'); render(); return }
+  if (e.target.closest('a[data-href]')) { e.preventDefault(); const u = e.target.closest('a[data-href]').dataset.href; if (u) send('openExternal', {url: u}); return }
+  const el = e.target.closest('[data-act]')
+  if (!el || el.disabled) return
+  const act = el.dataset.act
+  switch (act) {
+    case 'chooseMode': page = 'settings'; render(); break
+    case 'goHome': page = 'home'; render(); break
+    case 'settingsCancel': page = 'home'; render(); break
+    case 'saveSettings': saveSettings(); break
+    case 'primary': send('primary'); break
+    case 'nativeInstall': send('nativeInstall'); break
+    case 'nativeStop': send('nativeStop'); break
+    case 'nativeUninstall': if (confirmBox) { if (window.confirm('Остановить и удалить службу macOS? downloads/, pkgs/ и native-data/ сохранятся.')) send('nativeUninstall') } break
+    case 'nativeLogs': send('nativeLogs'); break
+    case 'sendAutoloader': send('sendAutoloader'); break
+    case 'openUI': send('openUI'); break
+    case 'openGuide': send('openGuide'); break
+    case 'openLogs': send('openLogs'); break
+    case 'checkPS5': send('checkPS5'); break
+    case 'checkDocker': send('checkDocker'); break
+    case 'dockerInstall': send('dockerInstall'); break
+    case 'dockerStop': send('dockerStop'); break
+    case 'dockerUpdate': send('dockerUpdate'); break
+    case 'dockerUninstall': if (window.confirm('Удалить установку Docker? Будет удалён .env, контейнеры, volumes и образ. downloads/ и pkgs/ сохранятся.')) send('dockerUninstall'); break
+    case 'dockerLogs': send('dockerLogs'); break
+    case 'clearLog': send('clearLog'); break
+    case 'fetchReleases': send('fetchReleases'); break
+    case 'installComponent': send('installComponent', {key: el.dataset.key, tag: choice[el.dataset.key] || ''}); break
+    case 'notes': showNotes(el.dataset.key); break
+    case 'closeModal': modal = null; $('modal').hidden = true; $('modal').innerHTML = ''; break
+    case 'openExternal': send('openExternal', {url: el.dataset.url}); break
+    case 'applyPr54': send('applyPr54', {enabled: pendingPr54 === null ? !!(S && S.pr54) : pendingPr54}); pendingPr54 = null; break
+    case 'helpSec': helpIdx = Number(el.dataset.i) || 0; renderHelp(); break
+    case 'instUse': send('activateInstance', {id: selInstance}); page = 'home'; S.active = (S.instances || []).find(i => i.id === selInstance) || S.active; render(); break
+    case 'instLocal': selInstance = 'local'; send('activateInstance', {id: 'local'}); break
+    case 'instRemove': if (selInstance !== 'local' && window.confirm('Убрать сервер из списка? Сервис на сервере не удаляется.')) { send('removeInstance', {id: selInstance}); selInstance = 'local' } break
+    case 'remoteNew': showRemoteForm = true; renderInstances(); break
+    case 'remoteCancel': readRemoteDraft(); showRemoteForm = false; renderInstances(); break
+    case 'remoteTest': { const d = readRemoteDraft(); send('remoteTest', d); break }
+    case 'remoteAdd': { const d = readRemoteDraft(); if (!d.host || !d.user || !d.dir.startsWith('/')) { note('Заполните хост, пользователя и каталог (каталог должен начинаться с /).'); break } if (!d.key && !d.password) { note('Укажите SSH-пароль или приватный ключ.'); break } send('addRemote', d); break }
+    case 'disableRemote': send('disableRemote'); selInstance = 'local'; break
+    case 'remoteInstall': send('remoteInstall'); break
+    case 'remoteStop': send('remoteStop'); break
+    case 'remoteUpdate': send('remoteUpdate'); break
+    case 'remoteUninstall': if (window.confirm('Удалить установку на сервере? downloads/ и pkgs/ на сервере сохранятся.')) send('remoteUninstall'); break
+    case 'remoteLogs': send('remoteLogs'); break
+  }
+})
+const confirmBox = true
+document.addEventListener('change', e => {
+  const t = e.target
+  if (t.dataset.choice) { choice[t.dataset.choice] = t.value }
+  if (t.dataset.change === 'pr54') pendingPr54 = t.value === '1'
+  if (t.dataset.select === 'instance') selInstance = t.value
+})
+function saveSettings() {
+  const m = document.querySelector('input[name=mode]:checked'); if (!m) return
+  const mode = m.value
+  const server = mode === 'native' ? S.localIp : $('setServer').value.trim()
+  const ps5 = $('setPs5').value.trim()
+  const err = $('setErr')
+  if (mode === 'docker' && !ipok(server)) { err.textContent = 'Введите корректный IPv4 компьютера/сервера.'; err.hidden = false; return }
+  if (!ipok(ps5)) { err.textContent = 'Введите корректный IPv4 PS5.'; err.hidden = false; return }
+  err.hidden = true
+  send('saveSettings', {mode, serverIp: server, ps5Ip: ps5})
+  page = 'home'
+}
+document.addEventListener('keydown', e => {
+  if (e.metaKey && e.code === 'Comma') { e.preventDefault(); if (page !== 'settings') { page = 'settings'; render() } }
+  if (e.key === 'Escape') {
+    if (modal) { modal = null; $('modal').hidden = true; $('modal').innerHTML = '' }
+    else if (page === 'settings') { page = 'home'; render() }
+  }
+})
+// first paint
+send('ready')
+setTimeout(() => { if (!S) note('Нет связи с приложением: откройте панель как PS5 Setup.app (в браузере действия недоступны).') }, 1500)
 </script>
 </html>
