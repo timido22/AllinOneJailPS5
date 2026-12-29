@@ -1,8 +1,12 @@
-# PS5 Jailbreak Installer — macOS (Apple Silicon)
+# PS5 Jailbreak Installer — macOS (Apple Silicon) · сборка 1.3.0
 
 macOS-сборка установщика **PS5 Jailbreak Installer v1.1** (`PS5JailbreakSetup.app`): тот же GUI и тот же
 функционал, что у Windows-версии с 4PDA (пост #29118 / #29165, архив от 28.12.2026), плюс **режим «Служба» без Docker
 для macOS** — его в оригинале не было.
+
+Сборка **1.3.0** от 29.12.2026 сделана из `main` (коммит `5874ac4`): актуальные `macos/mac_ui.py`
+(системные шрифты, нативная справка, чистое окно «Режим работы»), SSL-исправление для «Обновлений» (#10)
+и обновлённая справка (#11).
 
 ## Два режима
 
@@ -43,6 +47,9 @@ macOS-сборка установщика **PS5 Jailbreak Installer v1.1** (`PS5
 Нужен Docker Desktop для Apple Silicon (`brew install --cask docker`) и запущенный Docker. Локальный стек и
 удалённые Linux-серверы по SSH работают так же, как в Windows-версии — см. `docs/INSTALLER.md` и встроенную справку.
 
+> В сборке 1.3.0 проверялся режим «Служба macOS». Docker-режим перенесён из upstream без изменений и в этом
+> прогоне не проверялся (на машине сборки Docker Desktop не был запущен).
+
 ## Что ещё делает macOS-сборка
 
 - В разделах «Главная», «Обновления» и «Помощь» сохранена навигация версии 1.1. В macOS текст из `docs/help.html` отображается в виджете Tk.
@@ -57,14 +64,18 @@ macOS-сборка установщика **PS5 Jailbreak Installer v1.1** (`PS5
 Три компонента локальной сборки для macOS не входят в репозиторий из-за
 [ограничений GitHub и Git LFS](https://github.com/timido22/AllinOneJailPS5/issues/7).
 
-- `PS5JailbreakSetup.app` — установщик с графическим интерфейсом
-- `native/PS5JailbreakServiceMac` — служба без Docker
-- `native/bin/ps5upload-engine-macos-arm64` — движок PS5Upload для macOS
+- `PS5JailbreakSetup.app` — установщик с графическим интерфейсом (1.3.0, arm64, ad-hoc);
+- `native/PS5JailbreakServiceMac` — служба без Docker (arm64, пересобрана 29.12.2026 из `main`);
+- `native/bin/ps5upload-engine-macos-arm64` — движок PS5Upload 14.0.14 для macOS arm64 (из релиза `phantomptr/ps5upload`).
+
+Готовый архив для форума — `PS5-Jailbreak-Installer-macOS-1.3.0.zip` (около 117 МБ; 252 МБ после распаковки): приложение, служба,
+движок, исходники, справка и лицензии. Распакуйте её целиком и не меняйте вложенность: установщик ищет
+`native/PS5JailbreakServiceMac` и `native/bin/ps5upload-engine-macos-arm64` рядом с `.app` (в папке уровнем выше).
 
 ## Что внутри
 
-- `PS5JailbreakSetup.app` — GUI-установщик (двойной клик).
-- `native/PS5JailbreakServiceMac` — служба (arm64 Mach-O, тот же `native/ps5_native_service.py`, собранный PyInstaller:
+- `PS5JailbreakSetup.app` — GUI-установщик (двойной клик), версия 1.3.0.
+- `native/PS5JailbreakServiceMac` — служба (arm64 Mach-O, тот же `native/ps5_native_service.py` из `main`, собранный PyInstaller:
   DNS + HTTP/HTTPS ElNino + watcher + управление движком).
 - `native/bin/ps5upload-engine-macos-arm64` — официальный движок PS5Upload 14.0.14 для macOS arm64 (из релиза `phantomptr/ps5upload`).
 - `native/webui/` — WebUI PS5Upload, `web/site/`, `patches/`, `components.json` — как в оригинале.
@@ -76,7 +87,7 @@ macOS-сборка установщика **PS5 Jailbreak Installer v1.1** (`PS5
 
 ## Безопасность и совместимость
 
-Проверенная локальная сборка `PS5JailbreakSetup.app` рассчитана на **Apple Silicon (arm64)**.
+Сборка `PS5JailbreakSetup.app` 1.3.0 рассчитана на **Apple Silicon (arm64)**.
 Главный исполняемый файл указывает минимум macOS 11.0, но у встроенных библиотек
 `libssl.3.dylib` и `libcrypto.3.dylib` указан минимум 27.0. Совместимость всего приложения
 с более ранними версиями macOS не подтверждена. Версии для Intel в этой сборке нет.
@@ -86,18 +97,45 @@ Developer ID и нотариального заверения Apple. На дру
 запуск. Если macOS сообщает о повреждении приложения или не может проверить его источник,
 не запускайте эту копию. [Как macOS проверяет приложения](https://support.apple.com/ru-ru/102445).
 
+Если вы скачали архив из этого репозитория и доверяете источнику, карантин снимается так:
+
+```bash
+# папка целиком, а не только .app: иначе macOS может не дать запустить службу или движок
+xattr -dr com.apple.quarantine ~/Downloads/PS5-Jailbreak-Installer-macOS
+```
+
+Либо при первом запуске: **Системные настройки → Конфиденциальность и безопасность → «Всё равно открыть»**.
+Совсем убрать предупреждения может только платный Apple Developer ID с нотаризацией.
+
 ## Ограничения
 
-- LaunchAgent хранит полный путь к службе. При перемещении папки путь в настройках агента остаётся прежним.
+- LaunchAgent хранит полный путь к службе. При перемещении папки путь в настройках агента остаётся прежним —
+  нажмите **«Установить службу»** (или «Переустановить») заново.
 - Один Mac = одна служба. Если служба уже работает, второй экземпляр занятые порты не получит.
-- Сборку проверяли на macOS 27.3 с Apple Silicon. На реальной PS5 её не проверяли.
+- Сборку проверяли на macOS 27.3 с Apple Silicon. На реальной PS5 её не проверяли: проверка PS5Upload показывает
+  «Не отвечает» для тестового IP 192.168.1.50 — это ожидаемо без консоли в сети.
+- Docker-режим (локальный Docker Desktop и удалённые серверы по SSH) в сборке 1.3.0 не проверялся.
 - Прошивка PS5 не обновляется, PSN не используется — как и в оригинале. Это не постоянный джейлбрейк.
+
+## Проверка сборки 1.3.0 (29.12.2026, macOS 27.3, Apple Silicon)
+
+- `PS5JailbreakSetup.app/Contents/MacOS/PS5JailbreakSetup --check` и `--self-test` — OK (trust store, HTTPS к GitHub);
+  `mac_ui.py --self-test` и `mac_service.py --self-test` — OK; `codesign --verify --deep --strict` — OK.
+- Запуск из распакованной папки с чистым конфигом: диалог «Режим работы» без белых плашек; «Главная» (режим «Служба macOS»),
+  «Помощь» (все 9 разделов, macOS-пункты на месте), «Обновления» — версии с GitHub загрузились
+  (ElNino Autoloader 3, PM NG 1, kstuff 8, ShadowMountPlus 17, PS5Upload 30).
+- «Установить службу» из GUI: LaunchAgent `com.ps5jailbreak.native` создан и запущен; DNS 53 (UDP/TCP) отвечает
+  `manuals.playstation.net → IP Mac`, PSN-домены → `NXDOMAIN`, прочие домены проксируются; HTTP/HTTPS отдают страницу ElNino
+  и `/payloads/kstuff.elf`; `http://127.0.0.1:19113` отдаёт WebUI PS5Upload 14.0.14, `/api/ps5/status` отвечает 502
+  `ava1_unreachable` (PS5 не в сети). «Остановить» останавливает службу и движок, «Запустить службу» поднимает снова,
+  «Удалить службу» убирает LaunchAgent и освобождает порты.
+- Не проверялось: реальная PS5 (цепочка ElNino, отправка payload'ов, PS5Upload), Docker-режим, Intel/x86_64, macOS < 27.3.
 
 ## Пересборка (для разработки)
 
-Команды ниже относятся к локальной сборке arm64 на Homebrew с Tk 9.1.
-На Python 3.13.11 с python.org и Tk 8.6.17 проверены диалог выбора режима и все девять
-разделов справки. Полная сборка universal2 для Apple Silicon и Intel не проверялась.
+Так собрана 1.3.0: Homebrew Python 3.13.18 + Tk 9.1, PyInstaller 6.22.3, arm64, ad-hoc подпись.
+Python 3.13.11 с python.org и Tk 8.6.17 — отдельная непроверенная заготовка для universal2;
+сборка под Intel/x86_64 не проверялась.
 
 Нужны: Python 3.13 с Tk (`brew install python-tk@3.13`), `pip install pyinstaller 'paramiko>=3.4' keyring tkinterweb pyobjc-framework-Cocoa`.
 
@@ -107,7 +145,13 @@ pyinstaller --noconfirm --windowed --name PS5JailbreakSetup --icon ps5jailbreak.
   --paths installer --paths macos --hidden-import paramiko --hidden-import keyring \
   --hidden-import keyring.backends.macOS --hidden-import tkinterweb --hidden-import mac_service \
   --hidden-import mac_ui --hidden-import AppKit --osx-bundle-identifier local.ps5jailbreak.installer macos/entry.py
+# те же поля Info.plist, что в 1.3.0
+PLIST=dist/PS5JailbreakSetup.app/Contents/Info.plist
+/usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 1.3.0' -c 'Add :CFBundleVersion string 1.1' \
+  -c 'Set :CFBundleDisplayName PS5 Jailbreak Installer' "$PLIST"
+# xattr -cr обязателен ДО codesign: Finder-метаданные иначе ломают подпись
 xattr -cr dist/PS5JailbreakSetup.app && codesign --force --deep -s - dist/PS5JailbreakSetup.app
+xattr -cr dist/PS5JailbreakSetup.app && codesign --verify --deep --strict dist/PS5JailbreakSetup.app
 
 # Служба macOS (arm64)
 pyinstaller --noconfirm --console --onefile --name PS5JailbreakServiceMac --hidden-import cryptography \
